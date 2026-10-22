@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const states=[];let cursor=0;
+const useState=initial=>{const index=cursor++;if(!(index in states))states[index]=typeof initial==='function'?initial():initial;return [states[index],value=>{states[index]=typeof value==='function'?value(states[index]):value}]};
+const element=(type,props)=>({type,props});
+const context=vm.createContext({});
+const react=new vm.SyntheticModule(['useState'],function(){this.setExport('useState',useState)},{context});
+const jsx=new vm.SyntheticModule(['jsx','jsxs'],function(){this.setExport('jsx',element);this.setExport('jsxs',element)},{context});
+const code=ts.transpileModule(readFileSync('components/private-note-editor.tsx','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+const module=new vm.SourceTextModule(code,{context});await module.link(name=>name==='react'?react:jsx);await module.evaluate();
+let closed=0,behavior=async()=>false;
+const props={value:'Original',saving:false,label:'Note',onSave:text=>behavior(text),onCancel:()=>closed++};
+const render=()=>{cursor=0;return module.namespace.default(props)};
+function find(node,type){if(!node||typeof node!=='object')return null;if(node.type===type)return node;for(const child of [node.props?.children].flat(Infinity)){const result=find(child,type);if(result)return result}return null}
+let tree=render();find(tree,'textarea').props.onChange({target:{value:'Unsaved private draft'}});
+tree=render();await tree.props.onSubmit({preventDefault(){}});tree=render();
+assert.equal(find(tree,'textarea').props.value,'Unsaved private draft');assert.equal(closed,0);assert(tree.props.children.some(node=>node?.props?.role==='alert'));
+behavior=async()=>{throw Error('Network failure')};tree=render();await tree.props.onSubmit({preventDefault(){}});tree=render();assert.equal(find(tree,'textarea').props.value,'Unsaved private draft');assert.equal(closed,0);
+behavior=async text=>{assert.equal(text,'Unsaved private draft');return true};tree=render();await tree.props.onSubmit({preventDefault(){}});assert.equal(closed,1);
+console.log('PASS: false/throw saves preserve note draft; retry success closes editor only after success.');

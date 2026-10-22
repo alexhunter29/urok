@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1789052016102,
+      "tag": "0000_nostalgic_peter_parker",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1789374143944,
+      "tag": "0001_kind_thena",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1789374279754,
+      "tag": "0002_mushy_killraven",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1791381193538,
+      "tag": "0003_family_cabinet",
+      "breakpoints": true
+    }
+  ]
+}

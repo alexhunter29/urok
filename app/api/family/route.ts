@@ -1,0 +1,2 @@
+import {currentGuardian,familyJson,familyView} from '@/lib/family';
+export async function GET(req:Request){try{const guardian=await currentGuardian(req);if(!guardian)return familyJson({error:'Войдите в семейный кабинет.'},401);return familyJson(await familyView(guardian))}catch(error){const e=error as {message?:string;status?:number};return familyJson({error:e.message||'Не удалось загрузить семейный кабинет.'},e.status||503)}}
